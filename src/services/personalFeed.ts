@@ -2,6 +2,7 @@ import { EmotionType, Post } from '../types';
 import { apiFormDataRequest, apiRequest } from './apiClient';
 import { Platform } from 'react-native';
 import {PostPhoto} from '../features/recording/model/photo';
+import { API_BASE_URL } from '../config/api';
 
 interface PersonalFeedApiResponse {
   startDate: string;
@@ -61,7 +62,7 @@ export async function fetchPersonalFeed(
     },
     emotion: toEmotionType(post.emotionCode),
     content: post.content ?? undefined,
-    photoUrl: post.photoUrl ?? undefined,
+    photoUrl: post.photoUrl ? resolvePhotoUrl(post.photoUrl) : undefined,
     tags: post.tags,
     createdAt: post.createdAt,
     recordDate: post.recordDate,
@@ -158,4 +159,8 @@ export async function deletePersonalPost(postId: string) {
   await apiRequest<void>(`/personal-feed/posts/${postId}`, {
     method: 'DELETE',
   });
+}
+
+function resolvePhotoUrl(photoUrl: string): string {
+  return photoUrl.startsWith('/') ? `${API_BASE_URL}${photoUrl}` : photoUrl;
 }

@@ -65,7 +65,9 @@ export function WriteView() {
       }
 
       const photo = result.assets?.[0];
-      if (!photo?.uri || !photo.type || !ALLOWED_IMAGE_TYPES.has(photo.type)) {
+      // iOS의 react-native-image-picker는 JPEG를 'image/jpg'로 보고하므로 표준 MIME 타입으로 맞춘다.
+      const photoType = photo?.type === 'image/jpg' ? 'image/jpeg' : photo?.type;
+      if (!photo?.uri || !photoType || !ALLOWED_IMAGE_TYPES.has(photoType)) {
         setPhotoError('JPEG, PNG, WebP 형식의 사진만 선택할 수 있어요.');
         return;
       }
@@ -79,8 +81,8 @@ export function WriteView() {
 
       setPhoto({
         uri: photo.uri,
-        name: photo.fileName ?? `photo.${photo.type.split('/')[1]}`,
-        type: photo.type as 'image/jpeg' | 'image/png' | 'image/webp',
+        name: photo.fileName ?? `photo.${photoType.split('/')[1]}`,
+        type: photoType as 'image/jpeg' | 'image/png' | 'image/webp',
       });
       setPhotoError(null);
     } catch {
