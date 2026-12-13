@@ -9,7 +9,9 @@ interface PostPhotoImageProps {
 }
 
 export function PostPhotoImage({photoUrl, style}: PostPhotoImageProps) {
-  const isProtectedPhoto = photoUrl.startsWith(`${API_BASE_URL}/groups/`) &&
+  const isProtectedPhoto =
+    (photoUrl.startsWith(`${API_BASE_URL}/groups/`) ||
+      photoUrl.startsWith(`${API_BASE_URL}/personal-feed/posts/`)) &&
     photoUrl.includes('/photo/');
   const accessToken = useRef<string | null>(null);
   const [attempt, setAttempt] = useState(0);
